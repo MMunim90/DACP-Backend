@@ -265,10 +265,16 @@ def update_platform_stat(
     platform_stat = db.query(Platform_Stat).first()
     
     if platform_stat is None:
-        raise HTTPException(
-            status_code=404,
-            detail='Platform statistics not found.'
+        platform_stat = Platform_Stat(
+            total_problems=0,
+            developers=0,
+            contests=0,
+            submissions=0
         )
+        
+        db.add(platform_stat)
+        db.commit()
+        db.refresh(platform_stat)
     
     update_data = update_platform_stat.model_dump(
         exclude_unset=True

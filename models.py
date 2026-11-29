@@ -89,8 +89,8 @@ class Platform_Stat(Base):
     __tablename__ = 'platform_stat'
     
     id = Column(Integer, primary_key=True, index=True)
-    total_problems = Column(Integer, nullable=True)
-    developers = Column(Integer, nullable=True)
-    contests = Column(Integer, nullable=True)
-    submissions = Column(Integer, nullable=True)
+    total_problems = Column(Integer, default=0, nullable=False)
+    developers = Column(Integer, default=0, nullable=False)
+    contests = Column(Integer, default=0, nullable=False)
+    submissions = Column(Integer, default=0, nullable=False)
 
