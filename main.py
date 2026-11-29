@@ -92,9 +92,7 @@ def get_single_contest(
             detail="Failed Authentication"
         )
 
-    contest = db.query(Contests).filter(
-        Contests.id == contest_id
-    ).first()
+    contest = db.query(Contests).filter(Contests.id == contest_id).first()
 
     if not contest:
         raise HTTPException(
@@ -110,6 +108,75 @@ def get_single_contest(
         db.refresh(contest)
 
     return contest
+
+
+@app.post('/contests/register/{contest_id}')
+def contest_register(user: user_dependency,
+    db: db_dependency,
+    contest_id: int
+):
+    
+    if user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Failed Authentication"
+        )
+        
+    contest = db.query(Contests).filter(Contests.id == contest_id).first()
+    
+    if not contest:
+        raise HTTPException(
+            status_code=404,
+            detail="Contest not found"
+        )
+        
+    current_user = db.query(Users).filter(Users.id == user.get('id')).first()
+    
+    if current_user is None:
+        raise HTTPException(
+            status_code=404,
+            detail="User not found"
+    )
+    
+    if not current_user.is_active:
+        raise HTTPException(
+                status_code=403,
+                detail="You are not eligible for this contest. Your account has been deactivated by admin."
+            )
+        
+    if contest.start_at <= datetime.now():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Contest registration is closed!"
+        )
+        
+    existing_registration = db.query(Contest_Registered).filter(
+        Contest_Registered.user_id == user.get("id"),
+        Contest_Registered.contest_id == contest_id
+    ).first()
+
+    if existing_registration:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="You are already registered for this contest!"
+        )
+        
+    new_registration = Contest_Registered(
+        user_id=user.get("id"),
+        contest_id=contest_id
+    )
+    
+    db.add(new_registration)
+    db.commit()
+    db.refresh(new_registration)
+    
+    return {
+        "message": "Contest registration successful!",
+        "registration_id": new_registration.id,
+        "contest_id": contest_id,
+        "user_id": user.get("id")
+    }
+
 
 
 @app.get('/user_profile')
