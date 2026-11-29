@@ -17,7 +17,7 @@ class ContestsCreate(BaseModel):
     title: str
     writers: str
     category: str
-    description: str = Field(default = '', max_length=300)
+    description: str
     length: float = Field(default=0.0, ge=0)
     start_at: datetime
     end_at: datetime

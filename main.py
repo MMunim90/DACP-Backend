@@ -189,12 +189,6 @@ def get_all_register_contests(user : user_dependency, db : db_dependency):
             
     contests = db.query(Contest_Registered).filter(Contest_Registered.user_id == user.get('id')).all()
         
-    if not contests:
-        raise HTTPException(
-            status_code=404,
-            detail="Registered contests not found"
-        )
-        
     return contests
 
 
