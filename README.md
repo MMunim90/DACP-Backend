@@ -2,11 +2,11 @@
 
 A backend application built with **Python, FastAPI, SQLAlchemy, and Supabase PostgreSQL** for the Developer Assessment and Coding Platform (DACP).
 
-DACP is a platform designed to help developers practice coding challenges, participate in programming contests, complete technical assessments, and track their problem-solving progress.
+DACP is a platform designed to help developers practice coding challenges, participate in programming contests, evaluate their technical skills, and track their problem-solving progress.
 
-This repository contains the backend services, RESTful APIs, database models, and authentication system that power the DACP platform.
+This repository contains the backend services, RESTful APIs, database models, authentication system, and business logic that power the DACP platform.
 
-- Frontend: [Developer Assessment and Coding Platform](https://github.com/MMunim90/Developer-Assessment-and-Coding-Platform)
+**Frontend Repository:** [Developer Assessment and Coding Platform](https://github.com/MMunim90/Developer-Assessment-and-Coding-Platform)
 
 ## 🚀 Tech Stack
 
@@ -20,10 +20,12 @@ This repository contains the backend services, RESTful APIs, database models, an
 ### Database
 - Supabase
 - PostgreSQL
+- SQLAlchemy ORM
 
 ### Authentication & Security
 - JWT Authentication
 - Password Hashing
+- OAuth2 Password Bearer
 - Role-Based Access Control
 - Environment Variable Configuration
 
@@ -32,36 +34,82 @@ This repository contains the backend services, RESTful APIs, database models, an
 - VS Code
 - Postman
 - Swagger UI
+- Uvicorn
 
 ## ✨ Features
 
-- RESTful API development using FastAPI
-- User registration and authentication
+### 🔐 Authentication & User Management
+- User registration
+- User login and authentication
 - JWT-based authentication and authorization
-- Role-based access control
-- User profile management
-- Coding challenge management
-- Programming contest management
-- Technical assessment management
-- Code submission management
-- Submission evaluation and result tracking
-- Leaderboard and developer progress tracking
-- PostgreSQL database integration using Supabase
-- Data validation using Pydantic
-- Database operations using SQLAlchemy
-- CRUD operations (Create, Read, Update, Delete)
-- Separation of backend services and frontend application
+- Password hashing and verification
+- Role-based access control (Admin and Developer)
+- User profile retrieval and management
+- Personal information updates
+- Password updates
+- Account deletion
 
-*Note: Keep only the features that are implemented in your current backend. Mark unfinished features as planned.*
+### 💻 Coding Challenge Management
+- Create coding challenges
+- Retrieve all available challenges
+- Retrieve individual challenge details
+- Update existing challenges
+- Delete challenges
+- Difficulty-based challenge classification
+- Challenge rating management
+- Challenge topic and tag management
+
+### 🏆 Programming Contest Management
+- Retrieve available programming contests
+- Create and manage contest information
+- Contest registration
+- Prevent duplicate contest registrations
+- Retrieve registered contests
+- Contest status management based on start and end times
+
+### 👨‍💻 Developer Profiles
+- Public developer profile retrieval
+- Developer rating and maximum rating
+- Developer account information
+- Developer statistics
+- Public profile access by developer ID
+
+### 🥇 Leaderboard & Platform Statistics
+- Developer leaderboard
+- Rating-based developer ranking
+- Maximum rating tracking
+- Platform statistics retrieval
+- Administrative platform statistics updates
+
+### ⚙️ Backend Architecture
+- RESTful API development using FastAPI
+- Request and response validation using Pydantic
+- Database operations using SQLAlchemy
+- PostgreSQL integration with Supabase
+- CRUD operations
+- Dependency-based authentication
+- Separation of frontend and backend applications
+
+### 🚧 Planned Features
+- Code execution engine
+- Automated test-case evaluation
+- Code submission management
+- Submission verdicts and result tracking
+- Execution time and memory usage tracking
+- Per-user problem-solving progress
+- Detailed assessment evaluation
+
+*Note: Planned features are not presented as completed backend functionality.*
 
 ## 🏗️ Architecture
 
 ```text
                  DACP Frontend
-                  (React)
+                  React + Vite
                       |
                       |
-              HTTP Requests (REST API)
+               HTTP Requests
+                 REST API
                       |
                       v
                 FastAPI Backend
@@ -69,23 +117,30 @@ This repository contains the backend services, RESTful APIs, database models, an
           ┌───────────┼───────────┐
           |           |           |
           v           v           v
-       Routers     Services    Authentication
+       User APIs  Challenge APIs  Contest APIs
+          |           |           |
+          └───────────┼───────────┘
+                      |
+          ┌───────────┼───────────┐
+          |           |           |
+          v           v           v
+     Authentication  Validation  Business Logic
           |           |           |
           └───────────┼───────────┘
                       |
                       v
                 SQLAlchemy ORM
                       |
-                      |
                       v
-              Supabase PostgreSQL
+             Supabase PostgreSQL
                       |
           ┌───────────┼───────────┐
           |           |           |
           v           v           v
-        Users     Challenges   Submissions
+        Users     Challenges   Contests
                       |
-               Contests & Assessments
+                      v
+              Contest Registrations
 ```
 
 ## 📁 Project Structure
@@ -94,11 +149,7 @@ This repository contains the backend services, RESTful APIs, database models, an
 DACP---Backend/
 │
 ├── router/
-│   ├── user.py
-│   ├── admin.py
-│   ├── challenge.py
-│   ├── contest.py
-│   └── assessment.py
+│   └── (API route modules, if configured)
 │
 ├── .env
 ├── .gitignore
@@ -111,7 +162,7 @@ DACP---Backend/
 └── README.md
 ```
 
-*The structure above is a suggested example. Adjust the folders and filenames to match your actual backend project.*
+*Adjust this structure if your actual backend contains additional modules or folders.*
 
 ## ⚙️ Installation and Setup
 
@@ -121,14 +172,14 @@ Make sure you have installed:
 
 - Python 3.10+
 - pip
-- A Supabase account
 - Git
+- A Supabase account
 - VS Code or another code editor
 
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-dacp-backend-repository-url>
+git clone https://github.com/MMunim90/DACP-Backend.git
 cd DACP---Backend
 ```
 
@@ -171,7 +222,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES=30
 
 Replace the placeholder values with your actual configuration.
 
-Never expose your database credentials or secret keys publicly.
+**Important:** Use a strong, randomly generated secret key and never expose your database credentials or JWT secret publicly.
 
 ### 5. Run the Backend Server
 
@@ -179,7 +230,7 @@ Never expose your database credentials or secret keys publicly.
 uvicorn main:app --reload
 ```
 
-The backend server will run at:
+The backend server will be available at:
 
 ```text
 http://127.0.0.1:8000
@@ -191,12 +242,13 @@ DACP uses **Supabase PostgreSQL** as its database.
 
 Follow these steps:
 
-1. Create a project in [Supabase](https://supabase.com/).
-2. Set up the required PostgreSQL database.
+1. Create a project at [Supabase](https://supabase.com/).
+2. Configure the PostgreSQL database.
 3. Copy your PostgreSQL connection string.
 4. Add the connection string to your backend `.env` file.
 5. Configure SQLAlchemy to connect to the database.
-6. Ensure your database credentials remain private.
+6. Create the required tables and relationships.
+7. Keep your database credentials private.
 
 ## 🔐 Environment Variables
 
@@ -208,7 +260,7 @@ Never commit sensitive information such as:
 - API keys
 - Private credentials
 
-Add the following entries to your `.gitignore` file:
+Recommended `.gitignore` entries:
 
 ```gitignore
 .env
@@ -235,30 +287,41 @@ Use these interfaces to explore, test, and understand the available API endpoint
 
 ## 🛠️ Development Workflow
 
-1. Design and create database models using SQLAlchemy.
+1. Design database models using SQLAlchemy.
 2. Define request and response schemas using Pydantic.
-3. Develop API endpoints using FastAPI routers.
+3. Develop API endpoints using FastAPI.
 4. Implement authentication and authorization.
 5. Connect the backend to Supabase PostgreSQL.
-6. Integrate the frontend with backend REST APIs.
+6. Integrate frontend components with backend REST APIs.
 7. Test API endpoints using Swagger UI and Postman.
 8. Test database operations and application functionality.
+9. Improve API performance, security, and maintainability.
 
 ## 🚧 Project Status
 
-**Currently under development.**
+**Currently under active development.**
 
-The backend is being developed to support the core functionalities of the Developer Assessment and Coding Platform.
+The backend currently supports core DACP functionality, including:
+
+- User authentication and profile management
+- Role-based authorization
+- Coding challenge management
+- Contest management and registration
+- Public developer profiles
+- Developer leaderboard
+- Platform statistics
+
+Code execution, automated test-case evaluation, and the complete submission workflow are planned for future development.
 
 ## 👨‍💻 Author
 
-**Munim**
+**MD. Shahan Al Munim**
 
 - GitHub: [@MMunim90](https://github.com/MMunim90)
 - LinkedIn: [MD. Shahan Al Munim](https://www.linkedin.com/in/m-munim)
 
 ## 📄 License
 
-This project is licensed under the MIT License.
+This project is intended to be distributed under the MIT License.
 
-Add a `LICENSE` file to the repository if you intend to distribute it under the MIT License.
+Add a `LICENSE` file to the repository containing the official MIT License text before distributing it under that license.
