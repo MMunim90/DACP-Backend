@@ -192,6 +192,39 @@ def get_all_register_contests(user : user_dependency, db : db_dependency):
     return contests
 
 
+@app.get('/challenge/all')
+def get_all_challenge(db: db_dependency):
+
+    challenges = db.query(Challenges).all()
+
+    return challenges
+
+
+
+@app.get('/challenge/{challenge_id}')
+def get_single_challenge(
+    user: user_dependency,
+    db: db_dependency,
+    challenge_id: int
+):
+
+    if user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Failed Authentication"
+        )
+
+    challenge = db.query(Challenges).filter(Challenges.id == challenge_id).first()
+
+    if not challenge:
+        raise HTTPException(
+            status_code=404,
+            detail="Challenge not found"
+        )
+
+    return challenge
+
+
 @app.get('/user_profile')
 def get_user_profile(user : user_dependency, db : db_dependency):
 

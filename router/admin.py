@@ -32,7 +32,6 @@ class ContestsUpdate(BaseModel):
     start_at: Optional[datetime] = Field(default=None)
     end_at: Optional[datetime] = Field(default=None)
     
-    
 class ChallengeCreate(BaseModel):
     title: str
     writers: str
@@ -40,7 +39,6 @@ class ChallengeCreate(BaseModel):
     difficulty_rating: int = Field(gt=0)
     difficulty: str
     
-
 class ChallengeUpdate(BaseModel):
     title: Optional[str] = Field(default=None)
     writers: Optional[str] = Field(default=None)
@@ -265,6 +263,111 @@ def delete_contest(
         }
     )
     
+    
+@router.post('/admin/create_challenge')
+def create_challenge(
+    user: user_dependency,
+    db: db_dependency,
+    new_challenge: ChallengeCreate
+):
+
+    if user is None or user.get('role') != 'admin':
+        raise HTTPException(
+            status_code=401,
+            detail='Failed Authentication'
+        )
+
+    challenge_data = new_challenge.model_dump(exclude={'status'})
+
+    challenge_model = Challenges(**challenge_data)
+
+    db.add(challenge_model)
+    db.commit()
+    db.refresh(challenge_model)
+
+    return JSONResponse(
+        status_code=201,
+        content={'message': 'Challenge added successfully'}
+    )
+    
+    
+@router.put('/admin/update_challenge/{challenge_id}')
+def update_challenge(
+    user: user_dependency,
+    db: db_dependency,
+    update_challenge: ChallengeUpdate,
+    challenge_id: int
+):
+
+    if user is None or user.get('role') != 'admin':
+        raise HTTPException(
+            status_code=401,
+            detail='Failed Authentication'
+        )
+
+    challenge = db.query(Challenges).filter(
+        Challenges.id == challenge_id
+    ).first()
+
+    if challenge is None:
+        raise HTTPException(
+            status_code=404,
+            detail='Challenge not found!'
+        )
+
+    update_data = update_challenge.model_dump(
+        exclude_unset=True,
+        exclude={'status'}
+    )
+
+    for key, value in update_data.items():
+        setattr(challenge, key, value)
+
+    db.commit()
+    db.refresh(challenge)
+
+    return JSONResponse(
+        status_code=200,
+        content={
+            'message': 'Challenge updated successfully!'
+        }
+    )
+    
+    
+@router.delete('/admin/delete_challenge/{challenge_id}')
+def delete_challenge(
+    user: user_dependency,
+    db: db_dependency,
+    challenge_id: int
+):
+
+    if user is None or user.get('role') != 'admin':
+        raise HTTPException(
+            status_code=401,
+            detail='Failed Authentication'
+        )
+
+    challenge = db.query(Challenges).filter(
+        Challenges.id == challenge_id
+    ).first()
+
+    if challenge is None:
+        raise HTTPException(
+            status_code=404,
+            detail='Challenge not found!'
+        )
+
+    db.delete(challenge)
+
+    db.commit()
+
+    return JSONResponse(
+        status_code=200,
+        content={
+            'message': 'Challenge deleted successfully!'
+        }
+    )
+
     
 @router.put('/admin/update_platform_stat')
 def update_platform_stat(

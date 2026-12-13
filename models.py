@@ -64,7 +64,8 @@ class Challenges(Base):
     writers = Column(String, nullable=True)
     description = Column(String, nullable=True)
     difficulty_rating = Column(Integer, nullable=False)
-    difficulty = Column(String(20), nullable=False, default="beginner") # beginner or intermediate or advance 
+    difficulty = Column(String(20), nullable=False, default="beginner") # beginner or intermediate or advance
+    status = Column(String(20), default = "untouched", nullable=False) # untouched, tried or solved
     created_at = Column(DateTime, default = datetime.now)
     
     
