@@ -31,6 +31,22 @@ class ContestsUpdate(BaseModel):
     cover_image: Optional[str] = Field(default=None)
     start_at: Optional[datetime] = Field(default=None)
     end_at: Optional[datetime] = Field(default=None)
+    
+    
+class ChallengeCreate(BaseModel):
+    title: str
+    writers: str
+    description: str
+    difficulty_rating: int = Field(gt=0)
+    difficulty: str
+    
+
+class ChallengeUpdate(BaseModel):
+    title: Optional[str] = Field(default=None)
+    writers: Optional[str] = Field(default=None)
+    description: Optional[str] = Field(default=None)
+    difficulty_rating: Optional[int] = Field(default=None, gt=0)
+    difficulty: Optional[str] = Field(default=None)
 
 class UpdateUserRole(BaseModel):
     role : str
