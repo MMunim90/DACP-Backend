@@ -57,6 +57,14 @@ class DeveloperPublicProfile(BaseModel):
     created_at: Optional[datetime] = Field(default=None)
 
     model_config = ConfigDict(from_attributes=True)
+    
+    
+@app.get("/")
+def root():
+    return {
+        "status": "success",
+        "message": "DACP Backend is running!"
+    }
 
 
 @app.get('/contests/all')
